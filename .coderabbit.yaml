@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# Central CodeRabbit configuration for the whole boredsoftwaredeveloper organization.
+# Applies to every repository that does not have its own .coderabbit.yaml.
+# This repository must stay named "coderabbit" and the CodeRabbit app needs access to it.
+
+language: en-US
+
+reviews:
+  # chill = fewer, higher-signal comments. Switch to assertive once the team is used to it.
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - master
+    ignore_usernames:
+      - dependabot[bot]
+    ignore_title_keywords:
+      - WIP
+
+  path_filters:
+    - "!**/bin/**"
+    - "!**/build/**"
+    - "!**/*.lock"
+    - "!**/package-lock.json"
+    - "!**/gradle/wrapper/**"
+
+  path_instructions:
+    - path: "**/src/main/java/**"
+      instructions: |
+        Spring Boot 3.5 on Java 21. Prefer Spring and Spring Security standard features over custom code
+        (resource server properties, PasswordEncoder, JwtGrantedAuthoritiesConverter, built-in filters).
+        Constructor injection only. In new code use StringUtils instead of manual null/blank checks.
+        Validate input at boundaries, never log secrets or tokens, and do not leak internals in error responses.
+        Flag N+1 queries, and blocking calls on reactive (WebFlux) threads.
+    - path: "**/src/test/**"
+      instructions: |
+        Tests must be hermetic and fast: mock IO, time and network. Cover happy paths, edge cases and error
+        handling. Assert behaviour, not implementation details.
+    - path: ".github/workflows/**"
+      instructions: |
+        Least-privilege permissions, review third-party actions, never echo secrets.
+        Cloud Run deploy steps must use --update-secrets and --update-env-vars, never --set-* (set replaces
+        everything on the service and can wipe values managed outside the workflow).
+    - path: "**/*.sql"
+      instructions: |
+        Flag statements that drop or truncate tables. Migrations must be additive. Sensitive tables belong in a
+        schema that Supabase does not expose through its API, or must have row level security enabled.
+    - path: "src/app/**"
+      instructions: |
+        Angular 19: standalone components and signals, typed models, takeUntilDestroyed for subscriptions.
+        Never store tokens or secrets in localStorage or sessionStorage. Keep accessibility in mind.
+
+chat:
+  auto_reply: true
